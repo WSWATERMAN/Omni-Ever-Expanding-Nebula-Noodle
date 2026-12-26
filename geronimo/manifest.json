@@ -1,6 +1,6 @@
 {  
-"latest": "0.28.2",  
-"url": "https://cdn.marblism.com/EoVfsyCck18.zip",  
-"sha256": "a0247802b57b2a2f54ce55f9f0746a1a8c2da3869829fd189a24158dfb03f7e9",  
-"note": ":audit only flags what it actually observed: args are not the executable, upgrades are grouped, unseen ports judged by convention"  
+"latest": "0.28.3",  
+"url": "https://cdn.marblism.com/HNfPh65DH1m.zip",  
+"sha256": "ecaabb38010e555c0a4102162343b73fc98b4787f33d04cc4a2e971593aa0831",  
+"note": "destructive lines warn once even with the sandbox off; nothing is blocked"  
 }  
