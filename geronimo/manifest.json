@@ -1,6 +1,6 @@
 {  
-"latest": "0.32.1",  
-"url": "https://cdn.marblism.com/KxfJResiZ_V.zip",  
-"sha256": "e94de10f6b2a18ebc1a76fb60804dd1cce7fe8f6f8d0855c691ba1562cd4e051",  
-"note": ":help names the subcommands that actually exist: :ai providers, :ai mcp, :audit all/--cve and --xml|--sarif|--cef"  
+  "latest": "1.1.0",  
+  "url": "https://github.com/WSWATERMAN/Omni-Ever-Expanding-Nebula-Noodle/releases/download/v1.1.0/geronimo-1.1.0.zip",  
+  "sha256": "1d27ea2eccbbe9276a8be3b062d7c27c557c79224d03056431623ba97dbd36bc",  
+  "note": "the upgrade to Akasha"  
 }  
