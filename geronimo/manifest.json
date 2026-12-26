@@ -1,6 +1,6 @@
 {  
-"latest": "0.29.1",  
-"url": "https://cdn.marblism.com/IrXEEMHjiRR.zip",  
-"sha256": "14a2c234bc853be2758b2d12c26ad71b6b7a1e2b5918dd3725faabe24a61fb89",  
-"note": "Ubuntu repairs are found now: suffixed ecosystem, kernel updates through their image, one line for all kernels"  
+"latest": "0.29.2",  
+"url": "https://cdn.marblism.com/gw3RQ7-a64e.zip",  
+"sha256": "e9132054ab2479a438cdfe54ff76ed52e283642e8e720652df2d3d16d072cb4e",  
+"note": ":audit --xml <path> writes the same report as a file, to a path or a mounted share"  
 }  
