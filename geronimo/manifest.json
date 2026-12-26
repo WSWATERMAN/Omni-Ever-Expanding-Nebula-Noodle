@@ -1,6 +1,6 @@
 {  
-"latest": "0.29.0",  
-"url": "https://cdn.marblism.com/3K94Jv5tHrk.zip",  
-"sha256": "1eace1d5b4e3760dfd2a0df486e8889ccd7957199ce8462750f74830f7aba270",  
-"note": ":audit all checks installed software for known vulnerabilities, in plain language"  
+"latest": "0.29.1",  
+"url": "https://cdn.marblism.com/IrXEEMHjiRR.zip",  
+"sha256": "14a2c234bc853be2758b2d12c26ad71b6b7a1e2b5918dd3725faabe24a61fb89",  
+"note": "Ubuntu repairs are found now: suffixed ecosystem, kernel updates through their image, one line for all kernels"  
 }  
