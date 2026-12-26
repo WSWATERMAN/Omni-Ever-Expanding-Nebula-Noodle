@@ -1,6 +1,6 @@
 {  
-"latest": "0.21.0",  
-"url": "https://cdn.marblism.com/gR2_dhy4PZ_.zip",  
-"sha256": "c4b3f5637ac9ad6c7fd00a8895697e75ae599dcf015bf96a408040030b4d23df",  
-"note": "sandbox: every recursive delete stops and explains itself, :force to go ahead"  
+"latest": "0.21.1",  
+"url": "https://cdn.marblism.com/_EcLrTDJ7sb.zip",  
+"sha256": "9d44ecf5319d270e620254de8571cee74014503b2d1e4b9136b65279df19b173",  
+"note": ":force is typed on its own line; a trailing :force is no longer part of the command"  
 }  
