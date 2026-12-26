@@ -1,6 +1,6 @@
 {  
-"latest": "0.17.0",  
-"url": "https://cdn.marblism.com/TMGF7clnsmV.zip",  
-"sha256": "68ec6965a5023108f0539ab8004a9d8430097b7dfa10f6242f5bdba9eaf919d0",  
-"note": ":man reads the mdoc pages macOS ships, and quotes an option with its meaning"  
+"latest": "0.17.1",  
+"url": "https://cdn.marblism.com/2E1Skretss-.zip",  
+"sha256": "bfc18bfd2d956a6e5bd64a786ed38283d8e59ac6eb15319f013bef3bf07a2ebe",  
+"note": "a failed command in a pipeline is corrected too, and :man reads macOS pages"  
 }  
