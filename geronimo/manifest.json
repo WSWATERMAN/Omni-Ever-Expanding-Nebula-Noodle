@@ -1,6 +1,6 @@
 {  
-"latest": "0.30.0",  
-"url": "https://cdn.marblism.com/Z2ddGIfG-Of.zip",  
-"sha256": "9e554aa231b0e2eef992595c9dde4153d0cac560e9f2c68c308e30ab9468a362",  
-"note": ":audit --sarif and --cef export the same findings for scanners and SIEMs; - prints instead of writing"  
+"latest": "0.31.0",  
+"url": "https://cdn.marblism.com/vvs9VJvp6vg.zip",  
+"sha256": "d7a2c02ca20a33f3e93bac217c932e44e2512da96f303d7975f5bb3af30ced87",  
+"note": ":ai points plain English at ollama, claude or any OpenAI-compatible endpoint; keys stored 0600, never printed"  
 }  
