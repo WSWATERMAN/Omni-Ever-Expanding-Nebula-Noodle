@@ -1,6 +1,6 @@
 {  
-"latest": "0.21.2",  
-"url": "https://cdn.marblism.com/7eKKDLdAtjI.zip",  
-"sha256": "33317606d3fa08db250f8eb1d40da788f1ff95d4ef5a7a42a34fc51657fab028",  
-"note": ":force runs the line you typed, or the one just stopped, and says which"  
+"latest": "0.22.0",  
+"url": "https://cdn.marblism.com/J_FwYdfD-I2.zip",  
+"sha256": "f45251cd5f50f7c7ef60e53741d0521092bf711edf5834018bbf61e29e293cbb",  
+"note": "pasted blocks are recognised, read line by line, and stopped whole if any line is dangerous"  
 }  
