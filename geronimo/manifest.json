@@ -1,6 +1,6 @@
 {  
-"latest": "0.24.0",  
-"url": "https://cdn.marblism.com/pz24eqQ4Zm9.zip",  
-"sha256": "cd3869957fc78e199d83cdddf2260eb729ba2ac8c47e1f38d9486e677b3b466a",  
-"note": "a stopped paste now says what it does, from the man pages, with a high/medium/low risk level"  
+"latest": "0.26.0",  
+"url": "https://cdn.marblism.com/B0OOOubJM4h.zip",  
+"sha256": "6034898fc371ed60f5d7804aba05e7165c5975716f072f8b0f89d97f97d25f2c",  
+"note": "ger says when a newer release exists, in one line above the tips"  
 }  
