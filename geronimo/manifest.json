@@ -1,6 +1,6 @@
 {  
-"latest": "0.21.1",  
-"url": "https://cdn.marblism.com/_EcLrTDJ7sb.zip",  
-"sha256": "9d44ecf5319d270e620254de8571cee74014503b2d1e4b9136b65279df19b173",  
-"note": ":force is typed on its own line; a trailing :force is no longer part of the command"  
+"latest": "0.21.2",  
+"url": "https://cdn.marblism.com/7eKKDLdAtjI.zip",  
+"sha256": "33317606d3fa08db250f8eb1d40da788f1ff95d4ef5a7a42a34fc51657fab028",  
+"note": ":force runs the line you typed, or the one just stopped, and says which"  
 }  
