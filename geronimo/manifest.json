@@ -1,6 +1,6 @@
 {  
-"latest": "0.32.0",  
-"url": "https://cdn.marblism.com/E1z6bBI2RwP.zip",  
-"sha256": "bd933448aff53bff91915ea789024d9063c53472d1034e10cc5a850a73fe02a5",  
-"note": ":ai mcp points at a specific or internal MCP server: stdio or HTTP, its tools, and its own tool answering questions"  
+"latest": "0.32.1",  
+"url": "https://cdn.marblism.com/KxfJResiZ_V.zip",  
+"sha256": "e94de10f6b2a18ebc1a76fb60804dd1cce7fe8f6f8d0855c691ba1562cd4e051",  
+"note": ":help names the subcommands that actually exist: :ai providers, :ai mcp, :audit all/--cve and --xml|--sarif|--cef"  
 }  
