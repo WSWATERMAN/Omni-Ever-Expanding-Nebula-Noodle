@@ -1,6 +1,6 @@
 {  
-"latest": "0.29.2",  
-"url": "https://cdn.marblism.com/gw3RQ7-a64e.zip",  
-"sha256": "e9132054ab2479a438cdfe54ff76ed52e283642e8e720652df2d3d16d072cb4e",  
-"note": ":audit --xml <path> writes the same report as a file, to a path or a mounted share"  
+"latest": "0.30.0",  
+"url": "https://cdn.marblism.com/Z2ddGIfG-Of.zip",  
+"sha256": "9e554aa231b0e2eef992595c9dde4153d0cac560e9f2c68c308e30ab9468a362",  
+"note": ":audit --sarif and --cef export the same findings for scanners and SIEMs; - prints instead of writing"  
 }  
