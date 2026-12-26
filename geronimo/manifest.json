@@ -1,6 +1,6 @@
 {  
-"latest": "0.20.0",  
-"url": "https://cdn.marblism.com/zpKpP6k4K9l.zip",  
-"sha256": "c9db02aabf1a71e849f0b8be722f0cf2f794507646b4f5ac91ae9743488e58ff",  
-"note": "sandbox mode: every line read before it runs, with a report on what it would do"  
+"latest": "0.21.0",  
+"url": "https://cdn.marblism.com/gR2_dhy4PZ_.zip",  
+"sha256": "c4b3f5637ac9ad6c7fd00a8895697e75ae599dcf015bf96a408040030b4d23df",  
+"note": "sandbox: every recursive delete stops and explains itself, :force to go ahead"  
 }  
