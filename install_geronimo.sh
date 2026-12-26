@@ -1,282 +1,170 @@
 #!/bin/sh
-# Geronimo 1.1.0 installer.
-#   curl -fsSL https://raw.githubusercontent.com/WSWATERMAN/Omni-Ever-Expanding-Nebula-Noodle/refs/heads/main/install_geronimo.sh | sh
-#   curl -fsSL <this-script> | sh
-# Checks everything before it touches the machine, installs nothing system-wide,
-# and can be re-run to upgrade in place.
-
 set -eu
 
-# Where the release feed lives. It is passed in rather than baked into the
-# package, so publishing a release never means rebuilding the installer.
-MANIFEST_URL="${GERONIMO_MANIFEST:-https://raw.githubusercontent.com/WSWATERMAN/Omni-Ever-Expanding-Nebula-Noodle/refs/heads/main/geronimo/manifest.json}"
-PKG_URL="${GERONIMO_PKG_URL:-}"
+MANIFEST_URL='https://raw.githubusercontent.com/WSWATERMAN/Omni-Ever-Expanding-Nebula-Noodle/refs/heads/main/geronimo/manifest.json'
+FALLBACK_VERSION='1.1.0'
+FALLBACK_URL='https://github.com/WSWATERMAN/Omni-Ever-Expanding-Nebula-Noodle/releases/download/v1.1.0/geronimo-1.1.0.zip'
+FALLBACK_SHA256='1d27ea2eccbbe9276a8be3b062d7c27c557c79224d03056431623ba97dbd36bc'
+INSTALL_DIR="$HOME/.local/share/geronimo"
+BIN_DIR="$HOME/.local/bin"
 
-# A fresh install must work even when the release feed cannot be read (offline,
-# DNS, or the feed not published yet), so the newest package is also named here
-# with its checksum. The feed always wins when it answers: this only decides what
-# happens when nothing answers.
-FALLBACK_VERSION="1.1.0"
-FALLBACK_PKG_URL="https://github.com/WSWATERMAN/Omni-Ever-Expanding-Nebula-Noodle/releases/download/v1.1.0/geronimo-1.1.0.zip"
-FALLBACK_SHA256="1d27ea2eccbbe9276a8be3b062d7c27c557c79224d03056431623ba97dbd36bc"
+fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 
-INSTALL_DIR="${GERONIMO_DIR:-$HOME/.local/share/geronimo}"
-REQUIRED_PY_MAJOR=3
-REQUIRED_PY_MINOR=9
-
-say()  { printf '%s\n' "$*"; }
-step() { printf '  %s\n' "$*"; }
-fail() { printf '\nERROR: %s\n' "$*" >&2; exit 1; }
-
-say ""
-say "Geronimo installer"
-say "=================="
-say ""
-
-# --- 1. platform ------------------------------------------------------------
-OS="$(uname -s 2>/dev/null || echo unknown)"
-case "$OS" in
-  Linux|Darwin) step "platform: $OS" ;;
-  *) fail "unsupported platform '$OS'. Geronimo's install path is POSIX only for now." ;;
-esac
-
-# --- 2. downloader ----------------------------------------------------------
-if command -v curl >/dev/null 2>&1; then
-  DOWNLOAD="curl -fsSL"
-elif command -v wget >/dev/null 2>&1; then
-  DOWNLOAD="wget -qO-"
-else
-  fail "neither curl nor wget is available. Install one and re-run."
-fi
-step "downloader: ${DOWNLOAD%% *}"
-
-# --- 3. python 3.9+ ---------------------------------------------------------
-PY=""
+PY=''
 for candidate in python3 python3.13 python3.12 python3.11 python3.10 python3.9 python; do
-  if command -v "$candidate" >/dev/null 2>&1; then
-    if "$candidate" -c "import sys; sys.exit(0 if sys.version_info[:2] >= ($REQUIRED_PY_MAJOR, $REQUIRED_PY_MINOR) else 1)" 2>/dev/null; then
-      PY="$(command -v "$candidate")"
-      break
+    if command -v "$candidate" >/dev/null 2>&1 &&
+       "$candidate" -c 'import sys; sys.exit(sys.version_info < (3, 9))' 2>/dev/null; then
+        PY=$(command -v "$candidate")
+        break
     fi
-  fi
 done
-[ -n "$PY" ] || fail "Python $REQUIRED_PY_MAJOR.$REQUIRED_PY_MINOR or newer is required but was not found.
-       macOS: brew install python
-       Debian/Ubuntu: sudo apt install python3 python3-venv"
-step "python: $PY ($("$PY" -c 'import platform; print(platform.python_version())'))"
+[ -n "$PY" ] || fail 'Python 3.9 or newer is required.'
 
-# pipx builds a private environment per tool, which needs venv *and* ensurepip.
-# Plenty of Linux boxes have python3 without python3-venv - a minimal image, a
-# server somebody set up once - and telling those people to go install a package
-# before they can try this is a bad first answer. So there are two ways in: pipx
-# when isolated environments work, and a vendored install beside the source when
-# they do not. Neither touches the system Python's site-packages.
-MODE="pipx"
-if ! "$PY" -c "import venv, ensurepip" 2>/dev/null; then
-  MODE="vendor"
-  step "venv/ensurepip: missing, so installing without an isolated environment"
+if command -v curl >/dev/null 2>&1; then
+    download() { curl -fsSL --connect-timeout 30 "$1" -o "$2"; }
+elif command -v wget >/dev/null 2>&1; then
+    download() { wget -q --timeout=30 -O "$2" "$1"; }
 else
-  step "venv + ensurepip: present"
+    fail 'curl or wget is required.'
 fi
 
-# --- 4. pipx (skipped in vendor mode) ---------------------------------------
-PIPX=""
-if [ "$MODE" = "vendor" ]; then
-  :
-elif command -v pipx >/dev/null 2>&1; then
-  PIPX="$(command -v pipx)"
-  step "pipx: $PIPX"
-else
-  step "pipx: not installed, installing it for the current user"
-  if ! "$PY" -m pip install --user --quiet pipx 2>/dev/null; then
-    say ""
-    say "  pip could not install pipx. Trying the isolated bootstrap instead."
-    "$PY" -m venv "$HOME/.local/share/pipx-bootstrap" \
-      && "$HOME/.local/share/pipx-bootstrap/bin/pip" install --quiet pipx \
-      || MODE="vendor"
-  fi
-  # pipx may land in ~/.local/bin, in the interpreter's scripts dir, or in the
-  # bootstrap venv when --user pip was refused (PEP 668 managed environments).
-  for candidate in \
-    "$HOME/.local/bin/pipx" \
-    "$HOME/.local/share/pipx-bootstrap/bin/pipx" \
-    "$("$PY" -c 'import sysconfig;print(sysconfig.get_path("scripts"))')/pipx"; do
-    if [ -x "$candidate" ]; then PIPX="$candidate"; break; fi
-  done
-  [ -n "$PIPX" ] || PIPX="$(command -v pipx 2>/dev/null || true)"
-  if [ -n "$PIPX" ]; then
-    step "pipx: $PIPX"
-  else
-    MODE="vendor"
-    step "pipx: unavailable, using a vendored install instead"
-  fi
-fi
+TMP=$(mktemp -d "${TMPDIR:-/tmp}/geronimo.XXXXXXXX") || fail 'Cannot create temporary directory.'
+cleanup() { rm -rf "$TMP"; }
+trap cleanup 0
+trap 'exit 1' HUP INT TERM
 
-# --- 5. fetch and unpack ----------------------------------------------------
-TMPDIR_G="$(mktemp -d 2>/dev/null || mktemp -d -t geronimo)"
-trap 'rm -rf "${TMPDIR_G:-}"' EXIT INT TERM
-
-# --- 5a. resolve the release from the manifest -------------------------------
-if [ -z "$PKG_URL" ]; then
-  step "resolving latest release"
-  if "$PY" -c 'import json,urllib.request,sys
-url = sys.argv[1]
-with urllib.request.urlopen(url, timeout=30) as r:
-    data = json.load(r)
-print(data.get("latest", ""))
-print(data.get("url", ""))
-print(data.get("sha256", ""))' "$MANIFEST_URL" > "$TMPDIR_G/release" 2>"$TMPDIR_G/release.err"; then
-    FEED_VERSION="$(sed -n 1p "$TMPDIR_G/release")"
-    FEED_URL="$(sed -n 2p "$TMPDIR_G/release")"
-    FEED_SHA256="$(sed -n 3p "$TMPDIR_G/release")"
-  else
-    step "release feed unreachable"
-    FEED_VERSION=""
-    FEED_URL=""
-    FEED_SHA256=""
-  fi
-
-  # The fuller of the two, by version. A feed can lag behind (it is edited by a
-  # human, and raw hosts serve cached copies for minutes), but an installer must
-  # never install something older than the package it already carries.
-  PICKED="$("$PY" - "$FEED_VERSION" "$FALLBACK_VERSION" <<'PYEOF'
+if download "$MANIFEST_URL" "$TMP/manifest.json"; then
+    "$PY" - "$TMP/manifest.json" > "$TMP/release" <<'PYEOF' || fail 'Invalid release manifest.'
+import json
+import re
 import sys
-def v(text):
-    parts = []
-    for chunk in (text or "").strip().lstrip("vV").split("."):
-        digits = ""
-        for ch in chunk:
-            if ch.isdigit():
-                digits += ch
-            else:
-                break
-        parts.append(int(digits) if digits else 0)
-    return tuple(parts) or (0,)
-print("feed" if v(sys.argv[1]) >= v(sys.argv[2]) else "bundled")
+
+with open(sys.argv[1], encoding="utf-8") as handle:
+    data = json.load(handle)
+if not isinstance(data, dict):
+    raise ValueError("manifest must be an object")
+version, url, digest = (data.get(key) for key in ("latest", "url", "sha256"))
+if not isinstance(version, str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+    raise ValueError("invalid version")
+expected = ("https://github.com/WSWATERMAN/Omni-Ever-Expanding-Nebula-Noodle/"
+            "releases/download/v" + version + "/geronimo-" + version + ".zip")
+if url != expected:
+    raise ValueError("invalid release URL")
+if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", digest):
+    raise ValueError("invalid SHA-256")
+print(version, url, digest.lower(), sep="\n")
 PYEOF
-)"
-  if [ "$PICKED" = "feed" ] && [ -n "$FEED_URL" ]; then
-    RELEASE_VERSION="$FEED_VERSION"
-    PKG_URL="$FEED_URL"
-    PKG_SHA256="$FEED_SHA256"
-    step "release: ${RELEASE_VERSION:-unknown} (from the release feed)"
-  else
-    RELEASE_VERSION="$FALLBACK_VERSION"
-    PKG_URL="$FALLBACK_PKG_URL"
-    PKG_SHA256="$FALLBACK_SHA256"
-    step "release: $RELEASE_VERSION (bundled with this installer)"
-  fi
-  [ -n "$PKG_URL" ] || fail "the release manifest did not name a download."
+    VERSION=$(sed -n '1p' "$TMP/release")
+    PACKAGE_URL=$(sed -n '2p' "$TMP/release")
+    SHA256=$(sed -n '3p' "$TMP/release")
 else
-  PKG_SHA256=""
-  step "using package URL from the environment"
+    printf '%s\n' 'Release feed unavailable; using bundled release information.' >&2
+    VERSION=$FALLBACK_VERSION
+    PACKAGE_URL=$FALLBACK_URL
+    SHA256=$FALLBACK_SHA256
 fi
 
-step "downloading package"
-# shellcheck disable=SC2086
-$DOWNLOAD "$PKG_URL" > "$TMPDIR_G/geronimo.zip" \
-  || fail "download failed from $PKG_URL"
+printf 'Downloading Geronimo %s...\n' "$VERSION"
+download "$PACKAGE_URL" "$TMP/geronimo.zip" || fail 'Release download failed.'
+"$PY" - "$TMP/geronimo.zip" "$SHA256" <<'PYEOF' || fail 'Release checksum mismatch.'
+import hashlib
+import sys
 
-[ -s "$TMPDIR_G/geronimo.zip" ] || fail "downloaded file is empty."
-"$PY" - "$TMPDIR_G/geronimo.zip" <<'PYEOF' || fail "the downloaded file is not a valid zip."
-import sys, zipfile
-raise SystemExit(0 if zipfile.is_zipfile(sys.argv[1]) else 1)
+digest = hashlib.sha256()
+with open(sys.argv[1], "rb") as handle:
+    for block in iter(lambda: handle.read(1024 * 1024), b""):
+        digest.update(block)
+if digest.hexdigest() != sys.argv[2]:
+    raise SystemExit(1)
 PYEOF
-step "download verified"
 
-if [ -n "$PKG_SHA256" ]; then
-  "$PY" - "$TMPDIR_G/geronimo.zip" "$PKG_SHA256" <<'PYEOF' || fail "the download did not match its published checksum. Nothing was installed."
-import hashlib, sys
-data = open(sys.argv[1], "rb").read()
-raise SystemExit(0 if hashlib.sha256(data).hexdigest() == sys.argv[2].lower() else 1)
+mkdir "$TMP/package"
+"$PY" - "$TMP/geronimo.zip" "$TMP/package" <<'PYEOF' || fail 'Invalid release archive.'
+import pathlib
+import stat
+import sys
+import zipfile
+
+with zipfile.ZipFile(sys.argv[1]) as archive:
+    for entry in archive.infolist():
+        path = pathlib.PurePosixPath(entry.filename)
+        if (path.is_absolute() or ".." in path.parts or "\\" in entry.filename
+                or stat.S_ISLNK(entry.external_attr >> 16)):
+            raise ValueError("unsafe archive entry: " + entry.filename)
+    archive.extractall(sys.argv[2])
 PYEOF
-  step "checksum matches"
+[ -f "$TMP/package/pyproject.toml" ] && [ -f "$TMP/package/src/geronimo/cli.py" ] ||
+    fail 'Release archive is missing the Geronimo package.'
+
+MODE=vendor
+if "$PY" -m venv "$TMP/venv-check" >/dev/null 2>&1; then
+    MODE=pipx
 fi
 
-mkdir -p "$INSTALL_DIR"
-# python's zipfile is used so 'unzip' is not a prerequisite
-"$PY" - "$TMPDIR_G/geronimo.zip" "$INSTALL_DIR" <<'PYEOF'
-import sys, zipfile
-with zipfile.ZipFile(sys.argv[1]) as z:
-    z.extractall(sys.argv[2])
-PYEOF
-[ -f "$INSTALL_DIR/pyproject.toml" ] || fail "unpacked package is missing pyproject.toml."
-step "unpacked to $INSTALL_DIR"
-
-# --- 6. install -------------------------------------------------------------
-if [ "$MODE" = "vendor" ]; then
-  # Dependencies into a directory beside the source, and a small launcher that
-  # puts both on the path. This is the whole trick: no venv, no pipx, no
-  # site-packages, and `ger` still behaves like a normal command.
-  step "installing dependencies into $INSTALL_DIR/vendor"
-  DEPS="$("$PY" - "$INSTALL_DIR" <<'PYEOF'
-import sys, tomllib, pathlib
-data = tomllib.loads(pathlib.Path(sys.argv[1], "pyproject.toml").read_text())
-print(" ".join(data["project"]["dependencies"]))
-PYEOF
-)"
-  # shellcheck disable=SC2086
-  "$PY" -m pip install --quiet --upgrade --target "$INSTALL_DIR/vendor" $DEPS \
-    >"$TMPDIR_G/pip.log" 2>&1 \
-    || { say ""; cat "$TMPDIR_G/pip.log" >&2; fail "could not install the Python dependencies (log above)."; }
-
-  BIN_DIR="$HOME/.local/bin"
-  mkdir -p "$BIN_DIR"
-  for name in ger geronimo; do
-    cat > "$BIN_DIR/$name" <<LAUNCHER
-#!/bin/sh
-# Geronimo launcher (vendored install: no virtualenv, nothing system-wide).
-INSTALL="$INSTALL_DIR"
-PYTHON="$PY"
-exec "\$PYTHON" -c 'import sys; root = sys.argv[1]; sys.argv[1:] = sys.argv[2:]; sys.path[:0] = [root + "/src", root + "/vendor"]; from geronimo.cli import main; sys.exit(main())' "\$INSTALL" "\$@"
-LAUNCHER
-    chmod +x "$BIN_DIR/$name"
-  done
-  step "installed (launcher: $BIN_DIR/ger)"
+mkdir -p "$HOME/.local/share" "$BIN_DIR"
+if [ "$MODE" = pipx ]; then
+    if command -v pipx >/dev/null 2>&1; then
+        PIPX=$(command -v pipx)
+    elif [ -x "$HOME/.local/share/pipx-bootstrap/bin/pipx" ]; then
+        PIPX="$HOME/.local/share/pipx-bootstrap/bin/pipx"
+    else
+        "$PY" -m venv "$HOME/.local/share/pipx-bootstrap" || fail 'Could not create pipx environment.'
+        "$HOME/.local/share/pipx-bootstrap/bin/python" -m pip install pipx ||
+            fail 'Could not install pipx.'
+        PIPX="$HOME/.local/share/pipx-bootstrap/bin/pipx"
+    fi
 else
-  step "installing with pipx"
-  "$PIPX" install --force "$INSTALL_DIR" >"$TMPDIR_G/pipx.log" 2>&1 \
-    || { say ""; cat "$TMPDIR_G/pipx.log" >&2; fail "pipx install failed (log above)."; }
-  step "installed"
+    "$PY" -m pip install --upgrade --target "$TMP/package/vendor" "$TMP/package" ||
+        fail 'Could not install Geronimo and its dependencies.'
 fi
 
-# --- 6a. leave the upgrade pointer ------------------------------------------
-"$PY" - "$INSTALL_DIR" "$MANIFEST_URL" "$MODE" <<'PYEOF'
-import json, os, sys
-target, manifest, mode = sys.argv[1], sys.argv[2], sys.argv[3]
-with open(os.path.join(target, "upgrade.json"), "w", encoding="utf-8") as fh:
-    json.dump({"manifest": manifest, "mode": mode}, fh, indent=2)
-    fh.write("\n")
+"$PY" - "$TMP/package/upgrade.json" "$MANIFEST_URL" "$MODE" <<'PYEOF'
+import json
+import sys
+with open(sys.argv[1], "w", encoding="utf-8") as handle:
+    json.dump({"manifest": sys.argv[2], "mode": sys.argv[3]}, handle, indent=2)
+    handle.write("\n")
 PYEOF
-step "upgrade pointer written (:upgrade reads this URL)"
 
-# --- 7. PATH check ----------------------------------------------------------
-if [ "$MODE" = "vendor" ]; then
-  BIN_DIR="$HOME/.local/bin"
-else
-  BIN_DIR="$("$PIPX" environment --value PIPX_BIN_DIR 2>/dev/null || echo "$HOME/.local/bin")"
+if [ -e "$INSTALL_DIR" ] || [ -L "$INSTALL_DIR" ]; then
+    [ -f "$INSTALL_DIR/upgrade.json" ] || fail "Refusing to replace unmanaged directory: $INSTALL_DIR"
+    mv "$INSTALL_DIR" "$TMP/previous" || fail 'Could not move previous installation.'
 fi
-case ":$PATH:" in
-  *":$BIN_DIR:"*) PATH_OK=1 ;;
-  *) PATH_OK=0 ;;
-esac
-
-say ""
-VERSION_LINE="$("$BIN_DIR/ger" --version 2>/dev/null || "$BIN_DIR/geronimo" --version 2>/dev/null || echo 'geronimo installed')"
-say "Done. $VERSION_LINE"
-
-if [ "$PATH_OK" = "1" ]; then
-  say "Run it with: ger"
-  say "Later, upgrade from inside the shell with: :upgrade"
-else
-  say "Run it with: $BIN_DIR/ger"
-  say ""
-  say "$BIN_DIR is not on your PATH yet. Add it once, in your shell profile:"
-  case "${SHELL:-}" in
-    */zsh)  say "  echo 'export PATH=\"$BIN_DIR:\$PATH\"' >> ~/.zshrc" ;;
-    */bash) say "  echo 'export PATH=\"$BIN_DIR:\$PATH\"' >> ~/.bash_profile" ;;
-    *)      say "  export PATH=\"$BIN_DIR:\$PATH\"" ;;
-  esac
-  say "Then open a new terminal (or run the line above) and use: ger"
+if ! mv "$TMP/package" "$INSTALL_DIR"; then
+    [ ! -e "$TMP/previous" ] || mv "$TMP/previous" "$INSTALL_DIR"
+    fail 'Could not install release files.'
 fi
-say ""
+
+if [ "$MODE" = pipx ]; then
+    if ! PIPX_BIN_DIR="$BIN_DIR" "$PIPX" install --python "$PY" --force "$INSTALL_DIR"; then
+        rm -rf "$INSTALL_DIR"
+        [ ! -e "$TMP/previous" ] || mv "$TMP/previous" "$INSTALL_DIR"
+        fail 'pipx installation failed.'
+    fi
+    [ -x "$BIN_DIR/ger" ] || fail 'pipx did not create the ger launcher.'
+else
+    "$PY" - "$PY" "$BIN_DIR" <<'PYEOF'
+import os
+import shlex
+import sys
+import tempfile
+
+python, bindir = sys.argv[1:]
+for name in ("ger", "geronimo"):
+    fd, temporary = tempfile.mkstemp(prefix=".geronimo-", dir=bindir)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write("#!/bin/sh\n")
+            handle.write('PYTHONPATH="$HOME/.local/share/geronimo/src:$HOME/.local/share/geronimo/vendor${PYTHONPATH:+:$PYTHONPATH}"\n')
+            handle.write("export PYTHONPATH\n")
+            handle.write("exec " + shlex.quote(python) + ' -m geronimo "$@"\n')
+        os.chmod(temporary, 0o755)
+        os.replace(temporary, os.path.join(bindir, name))
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+PYEOF
+fi
+
+"$BIN_DIR/ger" --version || fail 'Installed launcher failed.'
+printf 'Installed Geronimo %s. Run %s/ger.\n' "$VERSION" "$BIN_DIR"
