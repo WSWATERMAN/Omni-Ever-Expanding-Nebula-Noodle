@@ -1,6 +1,6 @@
 {  
-"latest": "0.22.0",  
-"url": "https://cdn.marblism.com/J_FwYdfD-I2.zip",  
-"sha256": "f45251cd5f50f7c7ef60e53741d0521092bf711edf5834018bbf61e29e293cbb",  
-"note": "pasted blocks are recognised, read line by line, and stopped whole if any line is dangerous"  
+"latest": "0.22.1",  
+"url": "https://cdn.marblism.com/odM3hgrKmyD.zip",  
+"sha256": "971344985581e47e83796fbfd08a71e709eb6e82371701be05ce8a20b2365757",  
+"note": "find -delete and find -exec rm are stopped; walking / is called out as slow"  
 }  
