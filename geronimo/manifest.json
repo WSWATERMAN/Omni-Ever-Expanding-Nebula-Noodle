@@ -1,6 +1,6 @@
 {  
-"latest": "0.22.1",  
-"url": "https://cdn.marblism.com/odM3hgrKmyD.zip",  
-"sha256": "971344985581e47e83796fbfd08a71e709eb6e82371701be05ce8a20b2365757",  
-"note": "find -delete and find -exec rm are stopped; walking / is called out as slow"  
+"latest": "0.23.0",  
+"url": "https://cdn.marblism.com/1WpH3tleLd1.zip",  
+"sha256": "cf8081ae2ccd08a7b827b4f04de9789545b88257bff3dda0c8bfe05c3923dbef",  
+"note": "sandbox stops every paste, not just the dangerous ones; :force to run it"  
 }  
