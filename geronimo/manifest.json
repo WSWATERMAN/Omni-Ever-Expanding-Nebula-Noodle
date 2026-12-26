@@ -1,6 +1,6 @@
 {  
-"latest": "0.12.1",  
-"url": "https://cdn.marblism.com/gQFClM2OxGp.zip",  
-"sha256": "6ba90871e63e28efb375778bfe88fab9741cabc9bb808b7255347fc7c1cfea22",  
-"note": "plain English now works in remote mode, using the far machine's platform"  
+"latest": "0.17.0",  
+"url": "https://cdn.marblism.com/TMGF7clnsmV.zip",  
+"sha256": "68ec6965a5023108f0539ab8004a9d8430097b7dfa10f6242f5bdba9eaf919d0",  
+"note": ":man reads the mdoc pages macOS ships, and quotes an option with its meaning"  
 }  
