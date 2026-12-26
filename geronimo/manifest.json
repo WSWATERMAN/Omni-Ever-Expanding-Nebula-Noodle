@@ -1,6 +1,6 @@
 {  
-"latest": "0.9.0",  
-"url": "https://cdn.marblism.com/9JE2XkGAmhN.zip",  
-"sha256": "6e676b02455c4f8b702a4d0c26a6adb4dc64bd8bff6d82b6410c3dabcfa3562c",  
-"note": "in-place upgrade from inside the shell with :upgrade"  
+"latest": "0.10.0",  
+"url": "https://cdn.marblism.com/gFOIp8gcoGE.zip",  
+"sha256": "bcb3c44236695b61c4b57c0e5b14dd02d84159bf21dd7f753c2e5eed828ec801",  
+"note": "state survives sessions and ssh hops; remote handover announced"  
 }  
