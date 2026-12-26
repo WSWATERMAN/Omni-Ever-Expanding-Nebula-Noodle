@@ -1,6 +1,6 @@
 {  
-"latest": "0.28.4",  
-"url": "https://cdn.marblism.com/Ri006dyqYZl.zip",  
-"sha256": "57f10a41edaf488d833bfbd95225e69f8cff2ba44dacc5630fbbd2d265c31c83",  
-"note": ":help <command> answers for one built-in or plugin; the help page lists every built-in once"  
+"latest": "0.29.0",  
+"url": "https://cdn.marblism.com/3K94Jv5tHrk.zip",  
+"sha256": "1eace1d5b4e3760dfd2a0df486e8889ccd7957199ce8462750f74830f7aba270",  
+"note": ":audit all checks installed software for known vulnerabilities, in plain language"  
 }  
