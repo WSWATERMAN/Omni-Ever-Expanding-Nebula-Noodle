@@ -1,6 +1,6 @@
 {  
-"latest": "0.10.0",  
-"url": "https://cdn.marblism.com/gFOIp8gcoGE.zip",  
-"sha256": "bcb3c44236695b61c4b57c0e5b14dd02d84159bf21dd7f753c2e5eed828ec801",  
-"note": "state survives sessions and ssh hops; remote handover announced"  
+"latest": "0.12.1",  
+"url": "https://cdn.marblism.com/gQFClM2OxGp.zip",  
+"sha256": "6ba90871e63e28efb375778bfe88fab9741cabc9bb808b7255347fc7c1cfea22",  
+"note": "plain English now works in remote mode, using the far machine's platform"  
 }  
