@@ -1,6 +1,6 @@
 {  
-"latest": "0.28.3",  
-"url": "https://cdn.marblism.com/HNfPh65DH1m.zip",  
-"sha256": "ecaabb38010e555c0a4102162343b73fc98b4787f33d04cc4a2e971593aa0831",  
-"note": "destructive lines warn once even with the sandbox off; nothing is blocked"  
+"latest": "0.28.4",  
+"url": "https://cdn.marblism.com/Ri006dyqYZl.zip",  
+"sha256": "57f10a41edaf488d833bfbd95225e69f8cff2ba44dacc5630fbbd2d265c31c83",  
+"note": ":help <command> answers for one built-in or plugin; the help page lists every built-in once"  
 }  
