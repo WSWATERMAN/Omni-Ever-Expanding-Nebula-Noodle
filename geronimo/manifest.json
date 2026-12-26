@@ -1,6 +1,6 @@
 {  
-"latest": "0.27.1",  
-"url": "https://cdn.marblism.com/SIhsdcr2mao.zip",  
-"sha256": "4199529f934dda66e3557e404b8f6be0d04ef456fb45f347a89dae025aac1897",  
-"note": ":url reads the destination inside a deep link, and wraps long URLs instead of cutting them"  
+"latest": "0.28.1",  
+"url": "https://cdn.marblism.com/1SEsMv_5fu1.zip",  
+"sha256": "9f3c54ac6ee493a19d24a6a5febf2b8b569a960a4723fb83ab6864c39a6f458b",  
+"note": ":audit judges by process, not port; macOS system services no longer look suspicious"  
 }  
