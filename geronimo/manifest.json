@@ -1,6 +1,6 @@
 {  
-"latest": "0.19.0",  
-"url": "https://cdn.marblism.com/kF3e3lWtasH.zip",  
-"sha256": "b4a5950e51722a88b906ee9567fb09044a437c408ede3a34eb4ec00876796b94",  
-"note": "reads refs/heads/main, which is not behind the same cache that hid 0.18.1"  
+"latest": "0.20.0",  
+"url": "https://cdn.marblism.com/zpKpP6k4K9l.zip",  
+"sha256": "c9db02aabf1a71e849f0b8be722f0cf2f794507646b4f5ac91ae9743488e58ff",  
+"note": "sandbox mode: every line read before it runs, with a report on what it would do"  
 }  
