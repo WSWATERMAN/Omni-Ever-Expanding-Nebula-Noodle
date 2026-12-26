@@ -1,0 +1,6 @@
+{  
+"latest": "0.9.0",  
+"url": "https://cdn.marblism.com/9JE2XkGAmhN.zip",  
+"sha256": "6e676b02455c4f8b702a4d0c26a6adb4dc64bd8bff6d82b6410c3dabcfa3562c",  
+"note": "in-place upgrade from inside the shell with :upgrade"  
+}  
