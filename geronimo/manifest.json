@@ -1,6 +1,6 @@
 {  
-"latest": "0.26.0",  
-"url": "https://cdn.marblism.com/B0OOOubJM4h.zip",  
-"sha256": "6034898fc371ed60f5d7804aba05e7165c5975716f072f8b0f89d97f97d25f2c",  
-"note": "ger says when a newer release exists, in one line above the tips"  
+"latest": "0.27.0",  
+"url": "https://cdn.marblism.com/u3vtddB-T6s.zip",  
+"sha256": "c138997cb0d87d0eb3a70dc45b3a92144e8a43c2fdf26e26cc332c490ba07c94",  
+"note": ":url judges a pasted link: @ trick, punycode, shorteners, executables, --fetch for redirects"  
 }  
