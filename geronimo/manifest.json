@@ -1,6 +1,6 @@
 {  
-"latest": "0.31.0",  
-"url": "https://cdn.marblism.com/vvs9VJvp6vg.zip",  
-"sha256": "d7a2c02ca20a33f3e93bac217c932e44e2512da96f303d7975f5bb3af30ced87",  
-"note": ":ai points plain English at ollama, claude or any OpenAI-compatible endpoint; keys stored 0600, never printed"  
+"latest": "0.32.0",  
+"url": "https://cdn.marblism.com/E1z6bBI2RwP.zip",  
+"sha256": "bd933448aff53bff91915ea789024d9063c53472d1034e10cc5a850a73fe02a5",  
+"note": ":ai mcp points at a specific or internal MCP server: stdio or HTTP, its tools, and its own tool answering questions"  
 }  
